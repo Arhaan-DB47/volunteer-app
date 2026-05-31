@@ -18,10 +18,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MyApplicationTheme(darkTheme = false) {
-                var currentScreen by remember { mutableStateOf("dashboard") }
+                var currentScreen by remember { mutableStateOf("auth") }
 
                 when (currentScreen) {
-                    "dashboard" -> DashboardScreen(onNavigateToBaking = { currentScreen = "baking" })
+                    "auth" -> AuthScreen(onLoginSuccess = { currentScreen = "dashboard" })
+                    "dashboard" -> DashboardScreen(
+                        onNavigateToBaking = { currentScreen = "baking" },
+                        onLogout = { currentScreen = "auth" }
+                    )
                     "baking" -> BakingScreen(onBack = { currentScreen = "dashboard" })
                 }
             }

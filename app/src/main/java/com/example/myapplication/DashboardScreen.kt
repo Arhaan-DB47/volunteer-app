@@ -10,7 +10,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,9 +28,9 @@ import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DashboardScreen(onNavigateToBaking: () -> Unit) {
+fun DashboardScreen(onNavigateToBaking: () -> Unit, onLogout: () -> Unit = {}) {
     Scaffold(
-        topBar = { DashboardTopBar() },
+        topBar = { DashboardTopBar(onLogout = onLogout) },
         bottomBar = { DashboardBottomNav() }
     ) { innerPadding ->
         Column(
@@ -48,15 +53,11 @@ fun DashboardScreen(onNavigateToBaking: () -> Unit) {
                 StatusCard("Pending", "2", Color(0xFFF5A623), Icons.Default.HourglassEmpty, Modifier.weight(1f))
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                TasksSection(Modifier.weight(1.1f))
-                SurveyAndResourcesSection(Modifier.weight(1f))
-            }
+            TasksSection(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            SurveyAndResourcesSection(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
 
             ProgressOverviewSection()
             
@@ -69,7 +70,9 @@ fun DashboardScreen(onNavigateToBaking: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DashboardTopBar() {
+fun DashboardTopBar(onLogout: () -> Unit = {}) {
+    var showLogoutMenu by remember { mutableStateOf(false) }
+
     CenterAlignedTopAppBar(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -88,15 +91,33 @@ fun DashboardTopBar() {
             }
         },
         navigationIcon = {
-            Box(
-                modifier = Modifier
-                    .padding(start = 16.dp)
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF6200EE)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("JD", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Box {
+                Box(
+                    modifier = Modifier
+                        .padding(start = 16.dp)
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF6200EE))
+                        .clickable { showLogoutMenu = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("JD", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+                DropdownMenu(
+                    expanded = showLogoutMenu,
+                    onDismissRequest = { showLogoutMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Sign Out") },
+                        onClick = {
+                            showLogoutMenu = false
+                            onLogout()
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.ExitToApp, contentDescription = null)
+                        }
+                    )
+                }
             }
         },
         actions = {
@@ -459,8 +480,8 @@ fun DashboardBottomNav() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 800)
+@Preview(showBackground = true)
 @Composable
 fun DashboardScreenPreview() {
-    DashboardScreen(onNavigateToBaking = {})
+    DashboardScreen(onNavigateToBaking = {}, onLogout = {})
 }
